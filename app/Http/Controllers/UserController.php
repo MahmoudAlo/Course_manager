@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Controllers;
+use Illuminate\Support\Facades\Auth;
+use App\Http\Requests\LoginRequset;
+use App\Http\Requests\RegisterRequest;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+
+class UserController extends Controller
+{
+    
+    public function register(RegisterRequest $request){
+        $validatedData=$request->validated();
+        $validatedData['password'] = Hash :: make($request->password);
+        $user=User::create($validatedData);
+        return response()->json(['Masseg'=>'Created Success','User Data'=>$user]);
+    }
+
+    public function login (LoginRequset $request){
+        if (Auth::attempt($request->only(['email','password']))){
+            $user = User::where('email',$request->email)->firstOrFail();
+            $token=$user->createToken('auth_Token')->plainTextToken;
+            return response()->json(['message'=>'created succssflly','User'=>$user,'Token'=>$token],200);
+        }
+        else{
+            return response()->json(['massage'=>'invalid email or password'],401);
+        }
+    }
+
+    public function logout (Request $request){
+
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json('logout successflly',201);
+    }
+    
+}
