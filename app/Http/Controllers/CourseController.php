@@ -21,6 +21,7 @@ class CourseController extends Controller
     public function store(StorCourseRequest $request)
     {
         $ValidatedData=$request->validated();
+  
         if ($request->status==='free'){
 
             $ValidatedData['price']= 0 ;
@@ -55,7 +56,7 @@ class CourseController extends Controller
         try{
         $course = Course::findOrFail($id);
         $course->delete();
-        return response()->json('Course Deleted Successfully',204);
+        return response()->json('Course Deleted Successfully',201);
         }
         catch(Exception $e){
             return response()->json(['Message'=>'This Course Is Not Exest','Erorr'=>$e->getMessage()],404);

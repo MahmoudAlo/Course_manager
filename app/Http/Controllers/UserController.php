@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Http\Controllers;
+
+use Exception;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\LoginRequset;
 use App\Http\Requests\RegisterRequest;
@@ -34,6 +36,18 @@ class UserController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->json('logout successflly',201);
+    }
+
+        public function destroy(string $id)
+    {
+        try{
+        $course = User::findOrFail($id);
+        $course->delete();
+        return response()->json('User Deleted Successfully',201);
+        }
+        catch(Exception $e){
+            return response()->json(['Message'=>'This User Is Not Exest','Erorr'=>$e->getMessage()],404);
+        }
     }
     
 }

@@ -19,7 +19,7 @@ class RegisterRequest extends FormRequest
             'name'=>'required|string',
             'email'=>'required|email|unique:users,email',
             'password'=>'required|min:8|string|confirmed',
-            'role'=>'required|in:Admin,Teacher,Student'
+            'role'=>'required|in:admin,teacher,student'
         ];
     }
 }
