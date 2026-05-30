@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('course_id');
             $table->foreignId('user_id');
+            $table->boolean('is_inrollment')->default(false);
             $table->unique(['user_id','course_id']);
             $table->timestamps();
         });

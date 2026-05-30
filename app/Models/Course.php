@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Course extends Model
 {
-    protected $fillable = ['name','description','status','image','total_time','price','category_id'];
+    protected $fillable = ['name','description','status','thumbnail','total_time','price','category_id'];
     public function category (){
     
        return $this->belongsToMany(Category::class,'user_course');
@@ -14,8 +14,9 @@ class Course extends Model
     public function user(){
         return $this->belongsToMany(User::class);
     }
-    public function video  (){
-    
-        return $this->hasMany(Video::class);
+
+    public function lesson(){
+        return $this->hasMany(Lesson::class);
     }
+
 }

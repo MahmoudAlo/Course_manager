@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Video extends Model
+class Lesson extends Model
 {
-    public function course(){
+    protected $fillable = ['title','description','vedio','pdf'];
 
+    public function course(){
         return $this->belongsTo(Course::class);
     }
+
 }

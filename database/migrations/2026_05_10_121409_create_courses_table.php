@@ -14,11 +14,11 @@ return new class extends Migration
         Schema::create('courses', function (Blueprint $table) {
             $table->id();
             $table->foreignId('category_id');
+            $table->string('thumbnail')->nullable();
             $table->string('name');
             $table->text('description')->nullable();
             $table->enum('status',['free','paid']);
             $table->string('total_time')->nullable();
-            $table->string('image')->nullable();
             $table->decimal('price', 8, 2)->nullable();
             $table->timestamps();
         });

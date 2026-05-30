@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateUserRequest;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\LoginRequset;
@@ -12,7 +13,24 @@ use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
-    
+    public function changeRole(Request $request,$id){
+
+        $request->validate([
+        'role' => 'required|in:admin,teacher,student'
+    ]);
+
+    $user = User::findOrFail($id);
+
+    $user->role = $request->role;
+
+    $user->save();
+
+    return response()->json([
+        'message' => 'Role updated successfully',
+        'user' => $user
+    ]);
+        
+    }
     public function register(RegisterRequest $request){
         $validatedData=$request->validated();
         $validatedData['password'] = Hash :: make($request->password);
@@ -37,8 +55,8 @@ class UserController extends Controller
 
         return response()->json('logout successflly',201);
     }
-
-        public function destroy(string $id)
+ //-------------------------------CRUD-----------------------------
+    public function destroy(string $id)
     {
         try{
         $course = User::findOrFail($id);
@@ -48,6 +66,21 @@ class UserController extends Controller
         catch(Exception $e){
             return response()->json(['Message'=>'This User Is Not Exest','Erorr'=>$e->getMessage()],404);
         }
+    }
+
+    public function update(UpdateUserRequest $request,$id){
+        $user=User::findOrFail($id);
+        $user->update([$request]);
+    }
+
+    public function showAllUsers(){
+        $users=User::all();
+        return response()->json($users,200);
+    }
+
+    public function showUserData($id){
+        $user=User::firstOrFail($id);
+        return response()->json($user,200);
     }
     
 }
