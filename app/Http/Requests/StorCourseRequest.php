@@ -20,7 +20,7 @@ class StorCourseRequest extends FormRequest
             'description'=>'nullable|string',
             'status'=>'required|in:free,paid',
             'price'=>'required_if:status,paid|numeric|min:0|max:9999.99',
-            'image'=>'nullable|image',
+            'thumbnail'=>'nullable|image|mimes:jpg,gif,jpeg,png,svg|max:20480',
             'total_time'=>'nullable|between:1,100|',
             'category_id'=>'required|exists:categories,id'
         ];

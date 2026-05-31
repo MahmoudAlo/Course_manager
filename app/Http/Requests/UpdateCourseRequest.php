@@ -20,7 +20,7 @@ class UpdateCourseRequest extends FormRequest
             'description'=>'nullable|string',
             'status'=>'sometimes|required|in:free,paid',
             'price'=>'required_if:status,paid|numeric|min:0',
-            'image'=>'nullable|image',
+            'thumbnail'=>'nullable|image|mimes:jpg,gif,jpeg,png,svg|max:20480',//20 MB
             'total_time'=>'nullable|between:1,100|',
             'category_id'=>'sometimes|required|exists:categories,id'
         ];

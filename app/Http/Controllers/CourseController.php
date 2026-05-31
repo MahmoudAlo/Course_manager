@@ -36,8 +36,13 @@ public function deleteMyCourse($id){
 }
 
 public function updateMyCourse(UpdateCourseRequest $request ,$id){
-    $course = Course::where('user_id',Auth::id())-> findOrFail($id);
+    $user = Auth::user();
+    $course=$user->courses()->where('courses.id', $id)->firstOrFail();
     $ValidatedData=$request->validated();
+     
+    if($request->hasFile('thumbnail')){
+        $ValidatedData['thumbnail']=$request->file('thumbnail')->store('thumbnails','public');
+    }
      if ($request->status==='free'){
 
      $ValidatedData['price']= 0 ;
@@ -47,52 +52,33 @@ public function updateMyCourse(UpdateCourseRequest $request ,$id){
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     public function index()
     {
         $course = Course::all();
         return $course;
     }
 
-    public function store(StorCourseRequest $request)
-    {
-        $ValidatedData=$request->validated();
-  
-        if ($request->status==='free'){
+ public function store(StorCourseRequest $request)
+{
+    $user = Auth::user();
 
-            $ValidatedData['price']= 0 ;
-        }
-        $course = Course::create($ValidatedData);
-        return response()->json($course,201);
-        
+    $validatedData = $request->validated();
+
+    if ($request->hasFile('thumbnail')) {
+        $validatedData['thumbnail'] =
+            $request->file('thumbnail')->store('thumbnails', 'public');
     }
+
+    if ($request->status === 'free') {
+        $validatedData['price'] = 0;
+    }
+
+    $course = Course::create($validatedData);
+
+    $user->courses()->attach($course->id);
+
+    return response()->json($course, 201);
+}
 
     public function show(string $id)
     {
@@ -104,6 +90,10 @@ public function updateMyCourse(UpdateCourseRequest $request ,$id){
     {
         $course = Course::findOrFail($id);
         $ValidatedData=$request->validated();
+        
+        if(request()->hasFile('thumpnail')){
+            $ValidatedData['thumpnail']=$request->file('thumpnail')->store('thumpnails','public');
+        }
         if ($request->status==='free'){
 
             $ValidatedData['price']= 0 ;
@@ -116,7 +106,7 @@ public function updateMyCourse(UpdateCourseRequest $request ,$id){
         try{
         $course = Course::findOrFail($id);
         $course->delete();
-        return response()->json('Course Deleted Successfully',201);
+        return response()->json('Course Deleted Successfully',200);
         }
         catch(Exception $e){
             return response()->json(['Message'=>'This Course Is Not Exest','Erorr'=>$e->getMessage()],404);

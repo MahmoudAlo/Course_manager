@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('course_id');
             $table->string('title');
             $table->text('description')->nullable();
-            $table->string('vedio')->nullable();
+            $table->string('video')->nullable();
             $table->string('pdf')->nullable();
             $table->timestamps();
         });

@@ -21,7 +21,7 @@ class User extends Authenticatable
         'role'
     ];
 
-    public function course(){
+    public function courses(){
         return $this->belongsToMany(Course::class,'user_course');
     }
 
