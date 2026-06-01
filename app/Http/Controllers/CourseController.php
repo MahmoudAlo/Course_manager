@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Auth;
 
 class CourseController extends Controller
 {
- 
+
 public function getMyCourses(){
 
     $courses=Course::where('user_id',Auth::id())->get();
@@ -48,7 +48,7 @@ public function updateMyCourse(UpdateCourseRequest $request ,$id){
      $ValidatedData['price']= 0 ;
     }
     $course->update($ValidatedData);
-     return response()->json('Course Updated Successfully',200);
+     return response()->json(['message'=>'Course Updated Successfully','course'=>$course],200);
 }
 
 
@@ -59,7 +59,7 @@ public function updateMyCourse(UpdateCourseRequest $request ,$id){
     }
 
  public function store(StorCourseRequest $request)
-{
+    {
     $user = Auth::user();
 
     $validatedData = $request->validated();
