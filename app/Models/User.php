@@ -12,7 +12,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
 
-    use HasFactory, Notifiable,HasApiTokens;
+    use HasFactory, Notifiable, HasApiTokens;
 
     protected $fillable = [
         'name',
@@ -21,8 +21,9 @@ class User extends Authenticatable
         'role'
     ];
 
-    public function courses(){
-        return $this->belongsToMany(Course::class,'user_course');
+    public function courses()
+    {
+        return $this->belongsToMany(Course::class, 'user_course')->withPivot('is_enrollment');
     }
 
     protected $hidden = [
@@ -30,7 +31,7 @@ class User extends Authenticatable
         'remember_token',
     ];
 
- 
+
     protected function casts(): array
     {
         return [

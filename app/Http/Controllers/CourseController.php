@@ -12,44 +12,47 @@ use Illuminate\Support\Facades\Auth;
 class CourseController extends Controller
 {
 
-public function getMyCourses(){
+    public function getMyCourses()
+    {
 
-    $courses=Course::where('user_id',Auth::id())->get();
+        $courses = Course::where('user_id', Auth::id())->get();
 
-    return response()->json($courses,200);
-    
-}
+        return response()->json($courses, 200);
 
-public function deleteMyCourse($id){
-    try{
-
-        $course=Course::where('user_id',Auth::id())->findOrFail($id);
-        $course->delete();
-        return response()->json('deleted successflly',200);
-
-    }catch(Exception $e){
-        return response()->json(['erorr'=>'this Course is not exsit','message'=>$e->getMessage()],404);
     }
 
+    public function deleteMyCourse($id)
+    {
+        try {
+
+            $course = Course::where('user_id', Auth::id())->findOrFail($id);
+            $course->delete();
+            return response()->json('deleted successflly', 200);
+
+        } catch (Exception $e) {
+            return response()->json(['erorr' => 'this Course is not exsit', 'message' => $e->getMessage()], 404);
+        }
 
 
-}
 
-public function updateMyCourse(UpdateCourseRequest $request ,$id){
-    $user = Auth::user();
-    $course=$user->courses()->where('courses.id', $id)->firstOrFail();
-    $ValidatedData=$request->validated();
-     
-    if($request->hasFile('thumbnail')){
-        $ValidatedData['thumbnail']=$request->file('thumbnail')->store('thumbnails','public');
     }
-     if ($request->status==='free'){
 
-     $ValidatedData['price']= 0 ;
+    public function updateMyCourse(UpdateCourseRequest $request, $id)
+    {
+        $user = Auth::user();
+        $course = $user->courses()->where('courses.id', $id)->firstOrFail();
+        $ValidatedData = $request->validated();
+
+        if ($request->hasFile('thumbnail')) {
+            $ValidatedData['thumbnail'] = $request->file('thumbnail')->store('thumbnails', 'public');
+        }
+        if ($request->status === 'free') {
+
+            $ValidatedData['price'] = 0;
+        }
+        $course->update($ValidatedData);
+        return response()->json(['message' => 'Course Updated Successfully', 'course' => $course], 200);
     }
-    $course->update($ValidatedData);
-     return response()->json(['message'=>'Course Updated Successfully','course'=>$course],200);
-}
 
 
     public function index()
@@ -58,58 +61,57 @@ public function updateMyCourse(UpdateCourseRequest $request ,$id){
         return $course;
     }
 
- public function store(StorCourseRequest $request)
+    public function store(StorCourseRequest $request)
     {
-    $user = Auth::user();
+        $user = Auth::user();
 
-    $validatedData = $request->validated();
+        $validatedData = $request->validated();
 
-    if ($request->hasFile('thumbnail')) {
-        $validatedData['thumbnail'] =
-            $request->file('thumbnail')->store('thumbnails', 'public');
+        if ($request->hasFile('thumbnail')) {
+            $validatedData['thumbnail'] =
+                $request->file('thumbnail')->store('thumbnails', 'public');
+        }
+
+        if ($request->status === 'free') {
+            $validatedData['price'] = 0;
+        }
+
+        $course = Course::create($validatedData);
+
+        $user->courses()->attach($course->id);
+
+        return response()->json($course, 201);
     }
-
-    if ($request->status === 'free') {
-        $validatedData['price'] = 0;
-    }
-
-    $course = Course::create($validatedData);
-
-    $user->courses()->attach($course->id);
-
-    return response()->json($course, 201);
-}
 
     public function show(string $id)
     {
         $course = Course::findOrFail($id);
-        return response()->json($course,200);
+        return response()->json($course, 200);
     }
 
     public function update(UpdateCourseRequest $request, string $id)
     {
         $course = Course::findOrFail($id);
-        $ValidatedData=$request->validated();
-        
-        if(request()->hasFile('thumpnail')){
-            $ValidatedData['thumpnail']=$request->file('thumpnail')->store('thumpnails','public');
-        }
-        if ($request->status==='free'){
+        $ValidatedData = $request->validated();
 
-            $ValidatedData['price']= 0 ;
+        if (request()->hasFile('thumpnail')) {
+            $ValidatedData['thumpnail'] = $request->file('thumpnail')->store('thumpnails', 'public');
+        }
+        if ($request->status === 'free') {
+
+            $ValidatedData['price'] = 0;
         }
         $course->update($ValidatedData);
-        return response()->json('Course Updated Successfully',200);
+        return response()->json('Course Updated Successfully', 200);
     }
     public function destroy(string $id)
     {
-        try{
-        $course = Course::findOrFail($id);
-        $course->delete();
-        return response()->json('Course Deleted Successfully',200);
-        }
-        catch(Exception $e){
-            return response()->json(['Message'=>'This Course Is Not Exest','Erorr'=>$e->getMessage()],404);
+        try {
+            $course = Course::findOrFail($id);
+            $course->delete();
+            return response()->json('Course Deleted Successfully', 200);
+        } catch (Exception $e) {
+            return response()->json(['Message' => 'This Course Is Not Exest', 'Erorr' => $e->getMessage()], 404);
         }
     }
 }
